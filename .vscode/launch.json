@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-FormcarvApplication<formcarv>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.mushan.formcarv.FormcarvApplication",
+      "projectName": "formcarv",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

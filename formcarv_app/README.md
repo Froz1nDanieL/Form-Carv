@@ -1,17 +1,20 @@
-# formcarv_app
+# FormCarv App
 
-A new Flutter project.
+FormCarv / 肌刻 Flutter 前端。当前 MVP 包含首页健康检查、动作库、开始训练、训练历史。
 
-## Getting Started
+## 启动方式
 
-This project is a starting point for a Flutter application.
+```powershell
+cd formcarv_app
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+请先启动后端：
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+cd ..\formcarv_backend\formcarv
+.\mvnw.cmd spring-boot:run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Android 模拟器访问 `http://10.0.2.2:8080`，Windows / Web 调试访问 `http://localhost:8080`。
