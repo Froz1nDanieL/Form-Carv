@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 public class Workout {
     @TableId(type = IdType.AUTO)
     private Long id;
+    private Long userId;
     private String title;
     private LocalDate workoutDate;
     private Integer durationMinutes;

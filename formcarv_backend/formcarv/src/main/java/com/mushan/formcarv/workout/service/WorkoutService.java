@@ -1,5 +1,6 @@
 package com.mushan.formcarv.workout.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mushan.formcarv.workout.dto.CreateWorkoutRequest;
 import com.mushan.formcarv.workout.dto.WorkoutExerciseRequest;
@@ -32,6 +33,7 @@ public class WorkoutService {
     @Transactional
     public WorkoutResponse create(CreateWorkoutRequest request) {
         Workout workout = new Workout();
+        workout.setUserId(currentUserId());
         workout.setTitle(request.getTitle());
         workout.setWorkoutDate(request.getWorkoutDate());
         workout.setDurationMinutes(request.getDurationMinutes());
@@ -68,6 +70,7 @@ public class WorkoutService {
 
     public List<WorkoutResponse> list() {
         return workoutMapper.selectList(new LambdaQueryWrapper<Workout>()
+                        .eq(Workout::getUserId, currentUserId())
                         .orderByDesc(Workout::getWorkoutDate)
                         .orderByDesc(Workout::getCreatedAt))
                 .stream()
@@ -76,7 +79,9 @@ public class WorkoutService {
     }
 
     public WorkoutResponse getById(Long id) {
-        Workout workout = workoutMapper.selectById(id);
+        Workout workout = workoutMapper.selectOne(new LambdaQueryWrapper<Workout>()
+                .eq(Workout::getId, id)
+                .eq(Workout::getUserId, currentUserId()));
         if (workout == null) {
             throw new IllegalArgumentException("训练记录不存在");
         }
@@ -105,7 +110,9 @@ public class WorkoutService {
 
     @Transactional
     public void delete(Long id) {
-        Workout workout = workoutMapper.selectById(id);
+        Workout workout = workoutMapper.selectOne(new LambdaQueryWrapper<Workout>()
+                .eq(Workout::getId, id)
+                .eq(Workout::getUserId, currentUserId()));
         if (workout == null) {
             throw new IllegalArgumentException("训练记录不存在");
         }
@@ -152,5 +159,9 @@ public class WorkoutService {
         response.setRpe(set.getRpe());
         response.setIsWarmup(set.getIsWarmup());
         return response;
+    }
+
+    private long currentUserId() {
+        return StpUtil.getLoginIdAsLong();
     }
 }

@@ -17,4 +17,4 @@ cd ..\formcarv_backend\formcarv
 .\mvnw.cmd spring-boot:run
 ```
 
-Android 模拟器访问 `http://10.0.2.2:8080`，Windows / Web 调试访问 `http://localhost:8080`。
+Android 真机 / 模拟器 / Windows / Web 调试访问 `http://10.19.6.140:8080`。

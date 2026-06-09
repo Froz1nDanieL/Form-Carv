@@ -7,6 +7,37 @@
 - `formcarv_backend/formcarv`: Spring Boot 后端
 - `formcarv_app`: Flutter 前端
 
+## 后端数据库
+
+后端默认使用 PostgreSQL：
+
+```text
+jdbc:postgresql://localhost:5432/formcarv
+```
+
+默认账号密码：
+
+```text
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=123456
+```
+
+也可以通过环境变量覆盖：
+
+```powershell
+$env:POSTGRES_URL="jdbc:postgresql://localhost:5432/formcarv"
+$env:POSTGRES_USER="postgres"
+$env:POSTGRES_PASSWORD="123456"
+```
+
+启动前请先创建数据库：
+
+```sql
+CREATE DATABASE formcarv;
+```
+
+应用启动时会自动创建缺失的表，并补齐内置动作库种子数据；已有训练记录不会因重启被清空。
+
 ## 后端启动
 
 ```powershell
@@ -24,13 +55,6 @@ mvn spring-boot:run
 
 - 健康检查：`http://localhost:8080/api/health`
 - 动作库：`http://localhost:8080/api/exercises`
-- H2 控制台：`http://localhost:8080/h2-console`
-
-H2 JDBC URL：
-
-```text
-jdbc:h2:mem:formcarv
-```
 
 ## 前端启动
 
@@ -40,7 +64,6 @@ flutter pub get
 flutter run
 ```
 
-前端调试地址策略：
+前端调试后端地址：
 
-- Android 模拟器：`http://10.0.2.2:8080`
-- Web / Windows / 本机调试：`http://localhost:8080`
+- 真机 / Web / Windows：`http://10.19.6.140:8080`
