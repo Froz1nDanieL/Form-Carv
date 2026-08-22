@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../auth/token_store.dart';
 
@@ -10,25 +11,42 @@ class ApiClient {
   final TokenStore tokenStore = TokenStore.instance;
 
   static String get defaultBaseUrl {
-    return 'http://10.19.6.140:8080';
+    const configured = String.fromEnvironment('FORMCARV_API_BASE_URL');
+    if (configured.isNotEmpty) {
+      return configured;
+    }
+
+    if (kIsWeb) {
+      final host = Uri.base.host;
+      final scheme = Uri.base.scheme == 'https' ? 'https' : 'http';
+      return '$scheme://${host.isEmpty ? '127.0.0.1' : host}:8080';
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8080';
+    }
+
+    return 'http://127.0.0.1:8080';
   }
 
-  late final Dio dio = Dio(
-    BaseOptions(
-      baseUrl: defaultBaseUrl,
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 12),
-      headers: {'Content-Type': 'application/json'},
-    ),
-  )..interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final token = await tokenStore.read();
-          if (token != null) {
-            options.headers[token.tokenName] = token.headerValue;
-          }
-          handler.next(options);
-        },
-      ),
-    );
+  late final Dio dio =
+      Dio(
+          BaseOptions(
+            baseUrl: defaultBaseUrl,
+            connectTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 12),
+            headers: {'Content-Type': 'application/json'},
+          ),
+        )
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) async {
+              final token = await tokenStore.read();
+              if (token != null) {
+                options.headers[token.tokenName] = token.headerValue;
+              }
+              handler.next(options);
+            },
+          ),
+        );
 }

@@ -4,6 +4,397 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
+class AppScreen extends StatelessWidget {
+  const AppScreen({
+    super.key,
+    required this.children,
+    this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 32),
+    this.controller,
+  });
+
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+  final ScrollController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          controller: controller,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          padding: padding,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
+class AppNavigationControls extends StatelessWidget {
+  const AppNavigationControls({super.key, this.leading, this.trailing});
+
+  final Widget? leading;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: SizedBox(
+        height: 44,
+        child: Row(children: [?leading, const Spacer(), ?trailing]),
+      ),
+    );
+  }
+}
+
+class AppGroupedSection extends StatelessWidget {
+  const AppGroupedSection({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.color = AppColors.surface,
+    this.radius = AppRadius.panel,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(radius),
+        border: color == AppColors.surface
+            ? Border.all(color: AppColors.border)
+            : null,
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+class AppListRow extends StatelessWidget {
+  const AppListRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.value,
+    this.onTap,
+    this.showDivider = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final String? value;
+  final VoidCallback? onTap;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 14)],
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          trailing ??
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (value != null)
+                    Text(
+                      value!,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  if (value != null && onTap != null) const SizedBox(width: 8),
+                  if (onTap != null)
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 22,
+                      color: AppColors.iconDisabled,
+                    ),
+                ],
+              ),
+        ],
+      ),
+    );
+
+    final content = Column(
+      children: [
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: row),
+        if (showDivider)
+          const Padding(padding: EdgeInsets.only(left: 56), child: Divider()),
+      ],
+    );
+
+    if (onTap == null) {
+      return content;
+    }
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        onTap: onTap,
+        child: content,
+      ),
+    );
+  }
+}
+
+class AppPrimaryButton extends StatelessWidget {
+  const AppPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton(
+        onPressed: loading ? null : onPressed,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: loading
+              ? const SizedBox(
+                  key: ValueKey('loading'),
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.surface,
+                  ),
+                )
+              : Row(
+                  key: const ValueKey('label'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label),
+                    if (icon != null) ...[
+                      const SizedBox(width: 8),
+                      Icon(icon, size: 20),
+                    ],
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class AppSegmentedControl<T> extends StatelessWidget {
+  const AppSegmentedControl({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final Map<T, String> values;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.input),
+      ),
+      child: Row(
+        children: values.entries.map((entry) {
+          final active = entry.key == selected;
+          return Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => onSelected(entry.key),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: active ? AppColors.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    entry.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: active
+                          ? AppColors.surface
+                          : AppColors.textSecondary,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class AppMetric extends StatelessWidget {
+  const AppMetric({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 5),
+        Text(value, style: Theme.of(context).textTheme.titleLarge),
+      ],
+    );
+  }
+}
+
+class AppSkeletonBar extends StatelessWidget {
+  const AppSkeletonBar({super.key, required this.width, this.height = 14});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.border,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+      ),
+    );
+  }
+}
+
+class AppImagePlaceholder extends StatelessWidget {
+  const AppImagePlaceholder({
+    super.key,
+    this.width,
+    this.height,
+    this.borderRadius,
+    this.circle = false,
+  });
+
+  final double? width;
+  final double? height;
+  final double? borderRadius;
+  final bool circle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        shape: circle ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius:
+            circle || borderRadius == null
+            ? null
+            : BorderRadius.circular(borderRadius!),
+      ),
+    );
+  }
+}
+
+class AppLoadingState extends StatelessWidget {
+  const AppLoadingState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSkeletonBar(width: 124, height: 22),
+          SizedBox(height: 16),
+          AppSkeletonBar(width: double.infinity, height: 88),
+          SizedBox(height: 12),
+          AppSkeletonBar(width: double.infinity, height: 88),
+        ],
+      ),
+    );
+  }
+}
+
+class AppEmptyState extends EmptyState {
+  const AppEmptyState({super.key, required super.title, super.action});
+}
+
+class AppErrorState extends StatelessWidget {
+  const AppErrorState({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return EmptyState(
+      title: message,
+      action: SecondaryButton(
+        label: '重试',
+        icon: Icons.refresh_rounded,
+        onPressed: onRetry,
+      ),
+    );
+  }
+}
+
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -227,7 +618,10 @@ class EmptyState extends StatelessWidget {
                 color: AppColors.accentSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.inbox_outlined, color: AppColors.accent),
+              child: const Icon(
+                Icons.inbox_outlined,
+                color: AppColors.iconSecondary,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(

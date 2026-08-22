@@ -53,9 +53,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('FormCarv 肌刻'), findsOneWidget);
-    expect(find.text('动作'), findsOneWidget);
     expect(find.text('训练'), findsOneWidget);
-    expect(find.text('历史'), findsOneWidget);
+    expect(find.text('饮食'), findsOneWidget);
   });
 
   testWidgets('auth page fits a compact mobile viewport', (

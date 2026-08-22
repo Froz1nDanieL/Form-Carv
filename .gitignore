@@ -1,0 +1,51 @@
+# ===== OS =====
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ===== IDE / 编辑器 =====
+# 根目录 .vscode/ 是有意提交的，不做全局忽略
+.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+formcarv_backend/.vscode/
+
+# ===== AI 工具会话目录 =====
+.zcode/
+.agents/
+
+# ===== 密钥 / 敏感信息 =====
+.env
+.env.*
+key.properties
+*.keystore
+*.jks
+
+# ===== 日志 =====
+*.log
+
+# ===== Flutter / Dart =====
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+build/
+coverage/
+design/
+
+
+# ===== Android / Gradle =====
+.gradle/
+local.properties
+.cxx/
+captures/
+
+# ===== Java / Maven =====
+target/
+*.class
+*.hprof
+.mvn/wrapper/maven-wrapper.jar
