@@ -2,12 +2,17 @@ package com.mushan.formcarv;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mushan.formcarv.auth.delivery.EmailCodeSender;
 import com.mushan.formcarv.user.entity.AppUser;
 import com.mushan.formcarv.user.mapper.AppUserMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +21,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.UUID;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -30,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(FormcarvApiIntegrationTests.DeliveryConfig.class)
 class FormcarvApiIntegrationTests {
 
     @Autowired
@@ -43,6 +51,9 @@ class FormcarvApiIntegrationTests {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private CapturingEmailCodeSender emailSender;
 
     @Test
     void healthReturnsPlainText() throws Exception {
@@ -131,15 +142,24 @@ class FormcarvApiIntegrationTests {
     }
 
     private String registerAndToken(String username, String password) throws Exception {
+        String email = username + "@example.com";
+        mockMvc.perform(post("/api/auth/register/email-code")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"%s"}
+                                """.formatted(email)))
+                .andExpect(status().isNoContent());
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "username": "%s",
+                                  "email": "%s",
+                                  "emailCode": "%s",
                                   "password": "%s",
                                   "displayName": "%s"
                                 }
-                                """.formatted(username, password, username)))
+                                """.formatted(username, email, emailSender.codeFor(email), password, username)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tokenValue", not("")))
                 .andExpect(jsonPath("$.user.username").value(username))
@@ -197,5 +217,27 @@ class FormcarvApiIntegrationTests {
 
     private String uniqueUsername(String prefix) {
         return prefix + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+    }
+
+    @TestConfiguration
+    static class DeliveryConfig {
+        @Bean
+        @Primary
+        CapturingEmailCodeSender capturingEmailCodeSender() {
+            return new CapturingEmailCodeSender();
+        }
+    }
+
+    static class CapturingEmailCodeSender implements EmailCodeSender {
+        private final Map<String, String> codes = new ConcurrentHashMap<>();
+
+        @Override
+        public void send(String email, String code) {
+            codes.put(email, code);
+        }
+
+        String codeFor(String email) {
+            return codes.get(email.toLowerCase());
+        }
     }
 }

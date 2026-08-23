@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,7 +37,6 @@ public class WorkoutService {
         workout.setWorkoutDate(request.getWorkoutDate());
         workout.setDurationMinutes(request.getDurationMinutes());
         workout.setNotes(request.getNotes());
-        workout.setCreatedAt(LocalDateTime.now());
         workoutMapper.insert(workout);
 
         int exerciseIndex = 1;

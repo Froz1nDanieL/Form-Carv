@@ -14,6 +14,9 @@ class _LowDensityFakeApi extends FormCarvApi {
   Future<bool> hasStoredToken() async => true;
 
   @override
+  Future<UserResponse?> cachedUser() async => null;
+
+  @override
   Future<UserResponse> me() async {
     return const UserResponse(id: 1, username: 'tester', displayName: '测试用户');
   }

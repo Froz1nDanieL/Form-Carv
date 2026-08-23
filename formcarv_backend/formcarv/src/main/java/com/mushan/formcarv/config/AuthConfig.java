@@ -35,8 +35,12 @@ public class AuthConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
                         "/api/health",
+                        "/api/auth/capabilities",
+                        "/api/auth/register/email-code",
                         "/api/auth/register",
-                        "/api/auth/login"
+                        "/api/auth/login",
+                        "/api/auth/password-reset/code",
+                        "/api/auth/password-reset"
                 );
     }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStore {
@@ -9,6 +11,7 @@ class TokenStore {
   static const _tokenNameKey = 'auth.tokenName';
   static const _tokenPrefixKey = 'auth.tokenPrefix';
   static const _tokenValueKey = 'auth.tokenValue';
+  static const _userKey = 'auth.user';
 
   Future<AuthToken?> read() async {
     final tokenValue = await _storage.read(key: _tokenValueKey);
@@ -32,10 +35,33 @@ class TokenStore {
     await _storage.write(key: _tokenValueKey, value: token.tokenValue);
   }
 
+  Future<Map<String, dynamic>?> readUser() async {
+    final value = await _storage.read(key: _userKey);
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    try {
+      return jsonDecode(value) as Map<String, dynamic>;
+    } on FormatException {
+      await _storage.delete(key: _userKey);
+      return null;
+    }
+  }
+
+  Future<void> saveUser(Map<String, dynamic> user) {
+    return _storage.write(key: _userKey, value: jsonEncode(user));
+  }
+
+  Future<void> saveSession(AuthToken token, Map<String, dynamic> user) async {
+    await save(token);
+    await saveUser(user);
+  }
+
   Future<void> clear() async {
     await _storage.delete(key: _tokenNameKey);
     await _storage.delete(key: _tokenPrefixKey);
     await _storage.delete(key: _tokenValueKey);
+    await _storage.delete(key: _userKey);
   }
 }
 

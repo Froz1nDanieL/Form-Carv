@@ -4,11 +4,15 @@ class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
     required this.api,
+    this.user,
+    this.onUserChanged,
     required this.onLogout,
     this.initialIndex = 0,
   });
 
   final FormCarvApi api;
+  final UserResponse? user;
+  final ValueChanged<UserResponse>? onUserChanged;
   final Future<void> Function() onLogout;
   final int initialIndex;
 
@@ -40,7 +44,12 @@ class _MainShellState extends State<MainShell> {
       ),
       TrainingHubPage(api: widget.api),
       const NutritionPage(),
-      ProfilePage(onLogout: widget.onLogout),
+      ProfilePage(
+        api: widget.api,
+        user: widget.user,
+        onUserChanged: widget.onUserChanged,
+        onLogout: widget.onLogout,
+      ),
     ];
 
     return Scaffold(
@@ -310,4 +319,3 @@ InputDecoration _flatInputDecoration(String label, {IconData? icon}) {
 InputDecoration _darkInputDecoration(String label, {IconData? icon}) {
   return _flatInputDecoration(label, icon: icon);
 }
-

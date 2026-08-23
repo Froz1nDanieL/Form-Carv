@@ -19,6 +19,7 @@ part 'features/home/home_page.dart';
 part 'features/training/training_hub_page.dart';
 part 'features/nutrition/nutrition_page.dart';
 part 'features/profile/profile_page.dart';
+part 'features/profile/profile_edit_pages.dart';
 part 'features/training/muscle_analysis_page.dart';
 part 'features/training/exercise_pages.dart';
 part 'features/training/workout_pages.dart';
@@ -59,13 +60,27 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
+    widget.api.onUnauthorized = _handleUnauthorized;
     _restoreSession();
+  }
+
+  @override
+  void dispose() {
+    widget.api.onUnauthorized = null;
+    super.dispose();
   }
 
   Future<void> _restoreSession() async {
     if (!await widget.api.hasStoredToken()) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
       return;
+    }
+    final cached = await widget.api.cachedUser();
+    if (cached != null && mounted) {
+      setState(() {
+        _user = cached;
+        _loading = false;
+      });
     }
     try {
       final user = await widget.api.me();
@@ -77,16 +92,20 @@ class _AuthGateState extends State<AuthGate> {
         _loading = false;
       });
     } catch (_) {
-      await widget.api.logout();
-      if (!mounted) {
-        return;
-      }
-      setState(() => _loading = false);
+      if (mounted && cached == null) setState(() => _loading = false);
     }
+  }
+
+  void _handleUnauthorized() {
+    if (mounted) setState(() => _user = null);
   }
 
   void _handleAuth(AuthResponse auth) {
     setState(() => _user = auth.user);
+  }
+
+  void _handleUserChanged(UserResponse user) {
+    setState(() => _user = user);
   }
 
   Future<void> _handleLogout() async {
@@ -105,6 +124,11 @@ class _AuthGateState extends State<AuthGate> {
     if (_user == null) {
       return AuthPage(api: widget.api, onAuthenticated: _handleAuth);
     }
-    return MainShell(api: widget.api, onLogout: _handleLogout);
+    return MainShell(
+      api: widget.api,
+      user: _user!,
+      onUserChanged: _handleUserChanged,
+      onLogout: _handleLogout,
+    );
   }
 }

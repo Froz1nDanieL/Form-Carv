@@ -1,9 +1,53 @@
 part of '../../formcarv.dart';
 
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key, required this.onLogout});
+  const ProfilePage({
+    super.key,
+    required this.onLogout,
+    this.api,
+    this.user,
+    this.onUserChanged,
+  });
 
   final Future<void> Function() onLogout;
+  final FormCarvApi? api;
+  final UserResponse? user;
+  final ValueChanged<UserResponse>? onUserChanged;
+
+  UserResponse get _visibleUser =>
+      user ??
+      const UserResponse(
+        id: 0,
+        username: '',
+        displayName: '肌刻用户',
+        goal: 'MUSCLE_GAIN',
+      );
+
+  void _openProfileEditor(BuildContext context) {
+    if (api == null || onUserChanged == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileEditPage(
+          api: api!,
+          user: _visibleUser,
+          onSaved: onUserChanged!,
+        ),
+      ),
+    );
+  }
+
+  void _openSecurity(BuildContext context) {
+    if (api == null || onUserChanged == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AccountSecurityPage(
+          api: api!,
+          user: _visibleUser,
+          onSaved: onUserChanged!,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,13 +101,18 @@ class ProfilePage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const _ProfileTopActions(),
+                            _ProfileTopActions(user: _visibleUser),
                             const SizedBox(height: 24),
-                            const _ProfileIdentity(),
+                            _ProfileIdentity(
+                              user: _visibleUser,
+                              onManage: api == null
+                                  ? null
+                                  : () => _openProfileEditor(context),
+                            ),
                             const SizedBox(height: 28),
-                            const _ProfileGoalCard(),
+                            _ProfileGoalCard(user: _visibleUser),
                             const SizedBox(height: 16),
-                            const _ProfileQuickActions(),
+                            _ProfileQuickActions(user: _visibleUser),
                             const SizedBox(height: 32),
                             Text(
                               '账户与数据',
@@ -71,7 +120,14 @@ class ProfilePage extends StatelessWidget {
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 8),
-                            const _ProfileSettingsList(),
+                            _ProfileSettingsList(
+                              onProfile: api == null
+                                  ? null
+                                  : () => _openProfileEditor(context),
+                              onSecurity: api == null
+                                  ? null
+                                  : () => _openSecurity(context),
+                            ),
                             const SizedBox(height: 22),
                             _FlatActionButton(
                               label: '退出登录',
@@ -95,13 +151,15 @@ class ProfilePage extends StatelessWidget {
 }
 
 class _ProfileTopActions extends StatelessWidget {
-  const _ProfileTopActions();
+  const _ProfileTopActions({required this.user});
+
+  final UserResponse user;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Flexible(child: _ProfilePlanBadge()),
+        Flexible(child: _ProfilePlanBadge(goal: user.goal)),
         const Spacer(),
         _ProfileRoundIconButton(
           tooltip: '通知',
@@ -120,7 +178,9 @@ class _ProfileTopActions extends StatelessWidget {
 }
 
 class _ProfilePlanBadge extends StatelessWidget {
-  const _ProfilePlanBadge();
+  const _ProfilePlanBadge({this.goal});
+
+  final String? goal;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +206,7 @@ class _ProfilePlanBadge extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                '增肌计划',
+                goal == 'FAT_LOSS' ? '减脂计划' : '增肌计划',
                 maxLines: 1,
                 style: Theme.of(
                   context,
@@ -188,7 +248,10 @@ class _ProfileRoundIconButton extends StatelessWidget {
 }
 
 class _ProfileIdentity extends StatelessWidget {
-  const _ProfileIdentity();
+  const _ProfileIdentity({required this.user, this.onManage});
+
+  final UserResponse user;
+  final VoidCallback? onManage;
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +269,7 @@ class _ProfileIdentity extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          '肌刻用户',
+          user.displayName.isEmpty ? user.username : user.displayName,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             fontSize: 28,
             fontWeight: FontWeight.w700,
@@ -214,7 +277,7 @@ class _ProfileIdentity extends StatelessWidget {
         ),
         const SizedBox(height: 5),
         TextButton(
-          onPressed: () {},
+          onPressed: onManage,
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
             minimumSize: const Size(44, 44),
@@ -239,7 +302,9 @@ class _ProfileIdentity extends StatelessWidget {
 }
 
 class _ProfileGoalCard extends StatelessWidget {
-  const _ProfileGoalCard();
+  const _ProfileGoalCard({required this.user});
+
+  final UserResponse user;
 
   @override
   Widget build(BuildContext context) {
@@ -260,14 +325,21 @@ class _ProfileGoalCard extends StatelessWidget {
                 Text('当前目标', style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 5),
                 Text(
-                  '增肌进阶',
+                  user.goal == 'FAT_LOSS'
+                      ? '减脂塑形'
+                      : user.goal == 'MUSCLE_GAIN'
+                      ? '增肌进阶'
+                      : '尚未设置',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text('计划进行中', style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  user.profileCompleted ? '档案已完善' : '完善档案以生成计划',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ],
             ),
           ),
@@ -278,7 +350,9 @@ class _ProfileGoalCard extends StatelessWidget {
 }
 
 class _ProfileQuickActions extends StatelessWidget {
-  const _ProfileQuickActions();
+  const _ProfileQuickActions({required this.user});
+
+  final UserResponse user;
 
   @override
   Widget build(BuildContext context) {
@@ -302,6 +376,9 @@ class _ProfileQuickActions extends StatelessWidget {
               height: cardHeight,
               icon: CupertinoIcons.calendar,
               title: '训练频率',
+              value: user.weeklyTrainingDays == null
+                  ? null
+                  : '每周 ${user.weeklyTrainingDays} 天',
             ),
             _ProfileQuickCard(
               key: const ValueKey('profile-quick-nutrition'),
@@ -338,12 +415,14 @@ class _ProfileQuickCard extends StatelessWidget {
     required this.height,
     required this.icon,
     required this.title,
+    this.value,
   });
 
   final double width;
   final double height;
   final IconData icon;
   final String title;
+  final String? value;
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +449,10 @@ class _ProfileQuickCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
+          if (value != null) ...[
+            const SizedBox(height: 3),
+            Text(value!, style: Theme.of(context).textTheme.bodySmall),
+          ],
         ],
       ),
     );
@@ -377,20 +460,25 @@ class _ProfileQuickCard extends StatelessWidget {
 }
 
 class _ProfileSettingsList extends StatelessWidget {
-  const _ProfileSettingsList();
+  const _ProfileSettingsList({this.onProfile, this.onSecurity});
+
+  final VoidCallback? onProfile;
+  final VoidCallback? onSecurity;
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       children: [
         _ProfileSettingTile(
           icon: CupertinoIcons.person_crop_circle,
           title: '个人资料',
           showDivider: true,
+          onTap: onProfile,
         ),
         _ProfileSettingTile(
-          icon: CupertinoIcons.arrow_2_circlepath,
-          title: '数据同步',
+          icon: CupertinoIcons.lock_shield,
+          title: '账户安全',
+          onTap: onSecurity,
         ),
       ],
     );
@@ -402,16 +490,19 @@ class _ProfileSettingTile extends StatelessWidget {
     required this.icon,
     required this.title,
     this.showDivider = false,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final bool showDivider;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return AppListRow(
       title: title,
+      onTap: onTap,
       showDivider: showDivider,
       leading: Container(
         width: 42,

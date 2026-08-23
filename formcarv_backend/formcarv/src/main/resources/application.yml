@@ -17,6 +17,29 @@ spring:
     init:
       mode: always
       encoding: UTF-8
+  mail:
+    host: smtp.163.com
+    port: 465
+    username: daniel_rap_spear@163.com
+    password: MCYefJu27fpux9Pe
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+            required: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+formcarv:
+  email:
+    enabled: true
+    from: daniel_rap_spear@163.com
+  sms:
+    enabled: ${SMS_ENABLED:false}
 
 sa-token:
   token-name: Authorization
