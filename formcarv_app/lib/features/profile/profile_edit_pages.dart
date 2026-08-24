@@ -1,5 +1,44 @@
 part of '../../formcarv.dart';
 
+const _goalOptions = <String, String>{'MUSCLE_GAIN': '增肌', 'FAT_LOSS': '减脂'};
+const _genderOptions = <String, String>{
+  'MALE': '男',
+  'FEMALE': '女',
+  'UNSPECIFIED': '不指定',
+};
+const _experienceOptions = <String, String>{
+  'BEGINNER': '新手',
+  'INTERMEDIATE': '进阶',
+  'ADVANCED': '高级',
+};
+
+Future<T?> _showChoiceSheet<T>(
+  BuildContext context, {
+  required String title,
+  required Map<T, String> options,
+}) {
+  return showCupertinoModalPopup<T>(
+    context: context,
+    builder: (sheetContext) => CupertinoActionSheet(
+      title: Text(title),
+      actions: [
+        for (final option in options.entries)
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(sheetContext, option.key),
+            child: Text(
+              option.value,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
+          ),
+      ],
+      cancelButton: CupertinoActionSheetAction(
+        onPressed: () => Navigator.pop(sheetContext),
+        child: const Text('取消'),
+      ),
+    ),
+  );
+}
+
 class ProfileEditPage extends StatefulWidget {
   const ProfileEditPage({
     super.key,
@@ -83,75 +122,146 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
 
   @override
   Widget build(BuildContext context) {
+    final trainingDays = {for (var day = 1; day <= 7; day++) day: '每周 $day 天'};
+
     return Scaffold(
-      appBar: AppBar(title: const Text('个人资料')),
+      backgroundColor: AppColors.background,
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          MediaQuery.paddingOf(context).bottom + 32,
+        ),
         children: [
-          TextField(
-            controller: _displayName,
-            decoration: _flatInputDecoration('昵称'),
+          AppNavigationControls(
+            leading: _FlatIconButton(
+              icon: LucideIcons.arrowLeft,
+              tooltip: '返回',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
           ),
+          const SizedBox(height: 20),
+          Center(
+            child: Column(
+              children: [
+                const SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: AppImagePlaceholder(circle: true),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _displayName.text.trim().isEmpty
+                      ? widget.user.username
+                      : _displayName.text.trim(),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          Text('基本信息', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _goal,
-            decoration: _flatInputDecoration('目标'),
-            items: const [
-              DropdownMenuItem(value: 'MUSCLE_GAIN', child: Text('增肌')),
-              DropdownMenuItem(value: 'FAT_LOSS', child: Text('减脂')),
+          Column(
+            children: [
+              TextField(
+                controller: _displayName,
+                decoration: _flatInputDecoration('昵称', icon: LucideIcons.user),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _birthYear,
+                keyboardType: TextInputType.number,
+                decoration: _flatInputDecoration(
+                  '出生年份',
+                  icon: LucideIcons.calendar,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _height,
+                keyboardType: TextInputType.number,
+                decoration: _flatInputDecoration(
+                  '身高（cm）',
+                  icon: LucideIcons.gauge,
+                ),
+              ),
             ],
-            onChanged: (value) => setState(() => _goal = value),
           ),
+          const SizedBox(height: 28),
+          Text('训练偏好', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _gender,
-            decoration: _flatInputDecoration('性别'),
-            items: const [
-              DropdownMenuItem(value: 'MALE', child: Text('男')),
-              DropdownMenuItem(value: 'FEMALE', child: Text('女')),
-              DropdownMenuItem(value: 'UNSPECIFIED', child: Text('不指定')),
-            ],
-            onChanged: (value) => setState(() => _gender = value),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _birthYear,
-            keyboardType: TextInputType.number,
-            decoration: _flatInputDecoration('出生年份'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _height,
-            keyboardType: TextInputType.number,
-            decoration: _flatInputDecoration('身高（cm）'),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _experience,
-            decoration: _flatInputDecoration('训练经验'),
-            items: const [
-              DropdownMenuItem(value: 'BEGINNER', child: Text('新手')),
-              DropdownMenuItem(value: 'INTERMEDIATE', child: Text('进阶')),
-              DropdownMenuItem(value: 'ADVANCED', child: Text('高级')),
-            ],
-            onChanged: (value) => setState(() => _experience = value),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<int>(
-            initialValue: _days,
-            decoration: _flatInputDecoration('每周训练次数'),
-            items: [
-              for (var day = 1; day <= 7; day++)
-                DropdownMenuItem(value: day, child: Text('每周 $day 天')),
-            ],
-            onChanged: (value) => setState(() => _days = value),
+          AppGroupedSection(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+            child: Column(
+              children: [
+                AppListRow(
+                  title: '目标',
+                  subtitle: _goalOptions[_goal] ?? '未设置',
+                  showDivider: true,
+                  onTap: () async {
+                    final value = await _showChoiceSheet(
+                      context,
+                      title: '选择目标',
+                      options: _goalOptions,
+                    );
+                    if (value != null && mounted) setState(() => _goal = value);
+                  },
+                ),
+                AppListRow(
+                  title: '性别',
+                  subtitle: _genderOptions[_gender] ?? '未设置',
+                  showDivider: true,
+                  onTap: () async {
+                    final value = await _showChoiceSheet(
+                      context,
+                      title: '选择性别',
+                      options: _genderOptions,
+                    );
+                    if (value != null && mounted) {
+                      setState(() => _gender = value);
+                    }
+                  },
+                ),
+                AppListRow(
+                  title: '训练经验',
+                  subtitle: _experienceOptions[_experience] ?? '未设置',
+                  showDivider: true,
+                  onTap: () async {
+                    final value = await _showChoiceSheet(
+                      context,
+                      title: '选择训练经验',
+                      options: _experienceOptions,
+                    );
+                    if (value != null && mounted) {
+                      setState(() => _experience = value);
+                    }
+                  },
+                ),
+                AppListRow(
+                  title: '训练频率',
+                  subtitle: trainingDays[_days] ?? '未设置',
+                  onTap: () async {
+                    final value = await _showChoiceSheet(
+                      context,
+                      title: '选择每周训练次数',
+                      options: trainingDays,
+                    );
+                    if (value != null && mounted) setState(() => _days = value);
+                  },
+                ),
+              ],
+            ),
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: AppColors.danger)),
           ],
-          const SizedBox(height: 20),
-          _FlatActionButton(
+          const SizedBox(height: 28),
+          AppPrimaryButton(
             label: '保存资料',
             loading: _saving,
             onPressed: _saving ? null : _save,
@@ -267,77 +377,160 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('账户安全')),
+      backgroundColor: AppColors.background,
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          MediaQuery.paddingOf(context).bottom + 32,
+        ),
         children: [
-          Text(
-            widget.user.emailVerified
-                ? '已验证邮箱：${widget.user.email}'
-                : '尚未绑定邮箱，绑定后可找回密码',
+          AppNavigationControls(
+            leading: _FlatIconButton(
+              icon: LucideIcons.arrowLeft,
+              tooltip: '返回',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: _flatInputDecoration('邮箱'),
+          const SizedBox(height: 24),
+          Center(
+            child: Column(
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: const BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    LucideIcons.shieldCheck,
+                    color: AppColors.iconPrimary,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text('登录与验证', style: Theme.of(context).textTheme.titleLarge),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          OutlinedButton(
-            onPressed: _working ? null : _sendEmailCode,
-            child: const Text('发送邮箱验证码'),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _code,
-            keyboardType: TextInputType.number,
-            decoration: _flatInputDecoration('验证码'),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 32),
+          Text('身份确认', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
           TextField(
             controller: _password,
             obscureText: true,
-            decoration: _flatInputDecoration('当前密码'),
+            textInputAction: TextInputAction.done,
+            decoration: _flatInputDecoration('当前密码', icon: LucideIcons.lock),
           ),
+          const SizedBox(height: 28),
+          Text('邮箱', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _working ? null : _bindEmail,
-            child: const Text('绑定或更换邮箱'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.user.emailVerified
+                    ? '已验证：${widget.user.email}'
+                    : '尚未绑定，绑定后可用于找回密码',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _flatInputDecoration('邮箱', icon: LucideIcons.mail),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _code,
+                keyboardType: TextInputType.number,
+                decoration: _flatInputDecoration(
+                  '验证码',
+                  icon: LucideIcons.badgeCheck,
+                ),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton(
+                onPressed: _working ? null : _sendEmailCode,
+                child: const Text('发送验证码'),
+              ),
+              const SizedBox(height: 10),
+              FilledButton(
+                onPressed: _working ? null : _bindEmail,
+                child: const Text('确认邮箱'),
+              ),
+            ],
           ),
-          const Divider(height: 40),
-          Text(
-            _smsEnabled ? '手机号绑定（中国大陆 +86）' : '手机号绑定暂未开放',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (_smsEnabled) ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: _flatInputDecoration(
-                '手机号',
-              ).copyWith(prefixText: '+86 '),
+          const SizedBox(height: 28),
+          Text('手机号', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          if (_smsEnabled)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  decoration: _flatInputDecoration(
+                    '手机号',
+                    icon: LucideIcons.smartphone,
+                  ).copyWith(prefixText: '+86 '),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _phoneCode,
+                  keyboardType: TextInputType.number,
+                  decoration: _flatInputDecoration(
+                    '短信验证码',
+                    icon: LucideIcons.badgeCheck,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                OutlinedButton(
+                  onPressed: _working ? null : _sendPhoneCode,
+                  child: const Text('发送验证码'),
+                ),
+                const SizedBox(height: 10),
+                FilledButton(
+                  onPressed: _working ? null : _bindPhone,
+                  child: const Text('确认手机号'),
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                const Icon(
+                  LucideIcons.smartphone,
+                  color: AppColors.iconSecondary,
+                  size: 22,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '短信验证暂未开放',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: _working ? null : _sendPhoneCode,
-              child: const Text('发送短信验证码'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _phoneCode,
-              keyboardType: TextInputType.number,
-              decoration: _flatInputDecoration('短信验证码'),
-            ),
-            const SizedBox(height: 10),
-            FilledButton(
-              onPressed: _working ? null : _bindPhone,
-              child: const Text('绑定或更换手机号'),
-            ),
-          ],
           if (_message != null) ...[
-            const SizedBox(height: 14),
-            Text(_message!),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceTint,
+                borderRadius: BorderRadius.circular(AppRadius.input),
+              ),
+              child: Text(
+                _message!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
           ],
         ],
       ),

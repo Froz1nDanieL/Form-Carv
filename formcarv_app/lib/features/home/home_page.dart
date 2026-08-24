@@ -69,7 +69,7 @@ class _HomeTopBar extends StatelessWidget {
           tooltip: '通知',
           onPressed: () {},
           constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-          icon: const Icon(CupertinoIcons.bell, size: 25),
+          icon: const Icon(LucideIcons.bell, size: 25),
         ),
       ],
     );
@@ -159,10 +159,7 @@ class _TrainingHeroCard extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                const Icon(
-                                  CupertinoIcons.arrow_right,
-                                  size: 18,
-                                ),
+                                const Icon(LucideIcons.arrowRight, size: 18),
                               ],
                             ),
                           ),

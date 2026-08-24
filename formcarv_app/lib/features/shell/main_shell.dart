@@ -53,8 +53,9 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: _MainBottomNavBar(
+      bottomNavigationBar: _FloatingCapsuleNavBar(
         selectedIndex: _index,
         onSelected: (value) => setState(() => _index = value),
       ),
@@ -62,8 +63,8 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-class _MainBottomNavBar extends StatelessWidget {
-  const _MainBottomNavBar({
+class _FloatingCapsuleNavBar extends StatelessWidget {
+  const _FloatingCapsuleNavBar({
     required this.selectedIndex,
     required this.onSelected,
   });
@@ -72,34 +73,65 @@ class _MainBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const _items = [
-    _NavItem(CupertinoIcons.house, CupertinoIcons.house_fill, '首页'),
-    _NavItem(CupertinoIcons.bolt, CupertinoIcons.bolt_fill, '训练'),
-    _NavItem(CupertinoIcons.chart_pie, CupertinoIcons.chart_pie_fill, '饮食'),
-    _NavItem(CupertinoIcons.person, CupertinoIcons.person_fill, '我的'),
+    _NavItem(LucideIcons.home, LucideIcons.home, '首页'),
+    _NavItem(LucideIcons.zap, LucideIcons.zap, '训练'),
+    _NavItem(LucideIcons.pieChart, LucideIcons.pieChart, '饮食'),
+    _NavItem(LucideIcons.user, LucideIcons.user, '我的'),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          child: Row(
-            children: [
-              for (var i = 0; i < _items.length; i++)
-                Expanded(
-                  child: _FlatNavButton(
-                    item: _items[i],
-                    selected: selectedIndex == i,
-                    onTap: () => onSelected(i),
+    final radius = BorderRadius.circular(AppRadius.button);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.textPrimary.withValues(alpha: 0.06),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.78),
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: AppColors.border.withValues(alpha: 0.7),
                   ),
                 ),
-            ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _items.length; i++)
+                        Expanded(
+                          child: _FlatNavButton(
+                            item: _items[i],
+                            selected: selectedIndex == i,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onSelected(i);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -132,14 +164,18 @@ class _FlatNavButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        borderRadius: BorderRadius.circular(AppRadius.button),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.symmetric(vertical: 7),
-          decoration: const BoxDecoration(color: Colors.transparent),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.textPrimary.withValues(alpha: 0.06)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -200,22 +236,18 @@ class _FlatActionButton extends StatelessWidget {
     required this.label,
     this.icon,
     required this.onPressed,
-    this.backgroundColor = AppColors.action,
-    this.foregroundColor = AppColors.surface,
     this.loading = false,
   });
 
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
-  final Color backgroundColor;
-  final Color foregroundColor;
   final bool loading;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: backgroundColor,
+      color: AppColors.buttonBackground,
       borderRadius: BorderRadius.circular(AppRadius.button),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.button),
@@ -233,11 +265,11 @@ class _FlatActionButton extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: foregroundColor,
+                      color: AppColors.buttonForeground,
                     ),
                   )
                 else if (icon != null)
-                  Icon(icon, size: 19, color: foregroundColor),
+                  Icon(icon, size: 19, color: AppColors.buttonForeground),
                 if (loading || icon != null) const SizedBox(width: 8),
                 Flexible(
                   child: FittedBox(
@@ -246,7 +278,7 @@ class _FlatActionButton extends StatelessWidget {
                       loading ? '保存中...' : label,
                       maxLines: 1,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: foregroundColor,
+                        color: AppColors.buttonForeground,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -279,7 +311,6 @@ class _FlatIconButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon, color: AppColors.textPrimary),
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.surfaceMuted,
         fixedSize: const Size(46, 46),
         shape: const CircleBorder(),
       ),
@@ -289,30 +320,8 @@ class _FlatIconButton extends StatelessWidget {
 
 InputDecoration _flatInputDecoration(String label, {IconData? icon}) {
   return InputDecoration(
-    labelText: label,
-    prefixIcon: icon == null ? null : Icon(icon),
-    filled: true,
-    fillColor: AppColors.surfaceMuted,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: BorderSide.none,
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: BorderSide.none,
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: const BorderSide(color: AppColors.accent),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: const BorderSide(color: AppColors.danger),
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: const BorderSide(color: AppColors.danger),
-    ),
+    hintText: label,
+    prefixIcon: icon == null ? null : Icon(icon, color: Colors.black, size: 20),
   );
 }
 

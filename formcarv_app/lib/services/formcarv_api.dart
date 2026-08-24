@@ -13,6 +13,7 @@ class FormCarvApi {
 
   final ApiClient _client;
   final Dio _dio;
+  ExerciseTaxonomy? _exerciseTaxonomy;
 
   Future<AuthResponse> register({
     required String username,
@@ -218,20 +219,33 @@ class FormCarvApi {
 
   Future<List<Exercise>> getExercises({
     String? keyword,
-    String? category,
+    String? bodyPart,
+    int? cursor,
+    int? limit,
   }) async {
     final response = await _dio.get<List<dynamic>>(
       '/api/exercises',
       queryParameters: {
         if (keyword != null && keyword.trim().isNotEmpty)
           'keyword': keyword.trim(),
-        if (category != null && category.trim().isNotEmpty)
-          'category': category.trim(),
+        if (bodyPart != null && bodyPart.trim().isNotEmpty)
+          'bodyPart': bodyPart.trim(),
+        if (cursor != null) 'cursor': cursor,
+        if (limit != null) 'limit': limit,
       },
     );
     return (response.data ?? [])
         .map((item) => Exercise.fromJson(item as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<ExerciseTaxonomy> getExerciseTaxonomy() async {
+    final cached = _exerciseTaxonomy;
+    if (cached != null) return cached;
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/exercises/taxonomy',
+    );
+    return _exerciseTaxonomy = ExerciseTaxonomy.fromJson(response.data ?? {});
   }
 
   Future<WorkoutResponse> createWorkout(CreateWorkoutRequest request) async {

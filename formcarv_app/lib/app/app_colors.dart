@@ -12,11 +12,12 @@ class AppColors {
   static const primary = Color(0xFF004953);
   static const accent = Color(0xFF008B8B);
   static const accentSoft = Color(0xFFE2F1F1);
-  static const profileGradientAccent = Color(0xFFC7E6E6);
-  static const profileGradientPrimary = Color(0xFFDBE6E7);
-  static const profileGradientFade = Color(0xFFF1F7F7);
-  static const profileMeshBlue = Color(0xFFDDECF2);
-  static const profileMeshMint = Color(0xFFDFF1EC);
+  // 「我的」页深色页头渐变：深蓝绿 → 翡翠绿，向下过渡回白色。
+  static const profileGradientAccent = Color(0xFF0A3E44);
+  static const profileGradientPrimary = Color(0xFF0F554A);
+  static const profileGradientFade = Color(0xFF9CC3B4);
+  static const profileMeshBlue = Color(0xFF0D4A4E);
+  static const profileMeshMint = Color(0xFF1F6E55);
   static const action = primary;
   static const actionMuted = Color(0xFF003A42);
 
@@ -34,6 +35,9 @@ class AppColors {
   static const energy = Color(0xFFB15F35);
   static const success = Color(0xFF397A68);
   static const sky = accentSoft;
+
+  static const buttonBackground = Color(0xFF000000);
+  static const buttonForeground = Color(0xFFFFFFFF);
 }
 
 class AppRadius {

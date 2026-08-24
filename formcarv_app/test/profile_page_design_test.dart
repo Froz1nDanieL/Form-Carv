@@ -2,8 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mesh_gradient/mesh_gradient.dart';
 
+import 'package:formcarv_app/app/app_colors.dart';
 import 'package:formcarv_app/app/theme.dart';
+import 'package:formcarv_app/app/ui_components.dart';
 import 'package:formcarv_app/main.dart';
+import 'package:formcarv_app/models/auth.dart';
+import 'package:formcarv_app/services/formcarv_api.dart';
+
+class _ProfileFakeApi extends FormCarvApi {
+  @override
+  Future<bool> smsVerificationEnabled() async => false;
+}
+
+const _profileUser = UserResponse(
+  id: 1,
+  username: 'tester',
+  displayName: '测试用户',
+  goal: 'MUSCLE_GAIN',
+);
 
 void main() {
   testWidgets('profile recreates the selected account layout and brand mesh', (
@@ -26,6 +42,14 @@ void main() {
     final background = tester.widget<MeshGradient>(backgroundFinder);
     expect(background.points, hasLength(6));
     expect(background.child, isNotNull);
+    expect(tester.getSize(backgroundFinder).height, inInclusiveRange(338, 422));
+
+    final fadeFinder = find.byKey(const ValueKey('profile-gradient-fade'));
+    final fade = tester.widget<DecoratedBox>(fadeFinder);
+    final fadeGradient = (fade.decoration as BoxDecoration).gradient;
+    expect(fadeGradient, isA<LinearGradient>());
+    expect((fadeGradient! as LinearGradient).colors.last, AppColors.surface);
+    expect(tester.getSize(fadeFinder).height, closeTo(844 * 0.46, 1));
 
     expect(find.text('增肌计划'), findsOneWidget);
     expect(find.text('肌刻用户'), findsOneWidget);
@@ -152,6 +176,59 @@ void main() {
     await tester.pump();
 
     expect(loggedOut, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('profile editors use compact iOS controls without overflow', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(() {
+      tester.binding.setSurfaceSize(null);
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+
+    final api = _ProfileFakeApi();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProfileEditPage(api: api, user: _profileUser, onSaved: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(DropdownButtonFormField), findsNothing);
+    expect(
+      find.ancestor(
+        of: find.byType(TextField),
+        matching: find.byType(AppGroupedSection),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: AccountSecurityPage(
+          api: api,
+          user: _profileUser,
+          onSaved: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsNothing);
+    expect(
+      find.ancestor(
+        of: find.byType(TextField),
+        matching: find.byType(AppGroupedSection),
+      ),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 }

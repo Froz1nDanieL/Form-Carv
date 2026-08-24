@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:formcarv_app/app/app_colors.dart';
 import 'package:formcarv_app/app/theme.dart';
@@ -10,6 +11,13 @@ import 'package:formcarv_app/models/workout.dart';
 import 'package:formcarv_app/services/formcarv_api.dart';
 
 class _LowDensityFakeApi extends FormCarvApi {
+  @override
+  Future<ExerciseTaxonomy> getExerciseTaxonomy() async => ExerciseTaxonomy(
+    bodyParts: const [],
+    equipment: const [],
+    muscles: const [],
+  );
+
   @override
   Future<bool> hasStoredToken() async => true;
 
@@ -24,7 +32,9 @@ class _LowDensityFakeApi extends FormCarvApi {
   @override
   Future<List<Exercise>> getExercises({
     String? keyword,
-    String? category,
+    String? bodyPart,
+    int? cursor,
+    int? limit,
   }) async {
     return const [];
   }
@@ -189,7 +199,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('训练详情'), findsNothing);
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
     expect(find.text('胸部训练'), findsOneWidget);
   });
 }

@@ -10,7 +10,12 @@ class NutritionPage extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 28, 22, 34),
+          padding: EdgeInsets.fromLTRB(
+            22,
+            28,
+            22,
+            MediaQuery.paddingOf(context).bottom + 34,
+          ),
           children: [
             _FlatPanel(
               color: AppColors.surface,
@@ -277,18 +282,7 @@ class _NutritionAdviceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Icon(
-              CupertinoIcons.bolt_fill,
-              color: AppColors.surface,
-            ),
-          ),
+          const Icon(LucideIcons.zap, color: AppColors.primary, size: 26),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

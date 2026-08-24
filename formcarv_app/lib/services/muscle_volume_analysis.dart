@@ -104,11 +104,12 @@ class ExerciseMuscleMapping {
     return ExerciseMuscleMapping(
       exerciseId: exercise.id,
       exerciseName: exercise.nameZh,
-      primaryMuscles: _parseMuscleList(
-        exercise.primaryMuscle,
-        exercise.category,
-      ),
-      secondaryMuscles: _parseMuscleList(exercise.secondaryMuscles, ''),
+      primaryMuscles: [normalizeMuscleName(exercise.primaryMuscle)],
+      secondaryMuscles: exercise.secondaryMuscles
+          .map(normalizeMuscleName)
+          .where((muscle) => muscle.isNotEmpty)
+          .toSet()
+          .toList(),
     );
   }
 }
@@ -340,19 +341,65 @@ MuscleVolumeTrend _trendFor(double delta) {
   return MuscleVolumeTrend.stable;
 }
 
-List<String> _parseMuscleList(String value, String fallbackCategory) {
-  final source = value.trim().isEmpty ? fallbackCategory : value;
-  final muscles = source
-      .split(RegExp(r'[,，、/]+'))
-      .map((part) => normalizeMuscleName(part.trim()))
-      .where((part) => part.isNotEmpty)
-      .toSet()
-      .toList();
-  return muscles;
-}
-
 String normalizeMuscleName(String value) {
   if (value.isEmpty) return '';
+  switch (value) {
+    case 'pectorals':
+    case 'upper_pectorals':
+      return '胸';
+    case 'back':
+    case 'upper_back':
+    case 'latissimus_dorsi':
+    case 'lower_back':
+    case 'spine':
+    case 'trapezius':
+    case 'rhomboids':
+      return '背';
+    case 'deltoids':
+    case 'rear_deltoids':
+    case 'rotator_cuff':
+    case 'levator_scapulae':
+    case 'serratus_anterior':
+      return '肩';
+    case 'biceps':
+    case 'brachialis':
+      return '肱二头';
+    case 'triceps':
+      return '肱三头';
+    case 'quadriceps':
+      return '股四头';
+    case 'hamstrings':
+      return '腘绳肌';
+    case 'glutes':
+    case 'abductors':
+    case 'adductors':
+    case 'groin':
+      return '臀';
+    case 'core':
+    case 'abdominals':
+    case 'lower_abdominals':
+    case 'obliques':
+    case 'hip_flexors':
+      return '核心';
+    case 'calves':
+    case 'soleus':
+    case 'shins':
+    case 'ankles':
+    case 'ankle_stabilizers':
+    case 'feet':
+      return '小腿';
+    case 'forearms':
+    case 'grip_muscles':
+    case 'hands':
+    case 'wrists':
+    case 'wrist_extensors':
+    case 'wrist_flexors':
+      return '前臂';
+    case 'cardiovascular_system':
+      return '心肺';
+    case 'sternocleidomastoid':
+      return '颈';
+  }
   if (value.contains('胸')) return '胸';
   if (value.contains('背') || value.contains('斜方')) return '背';
   if (value.contains('肩') || value.contains('三角')) return '肩';

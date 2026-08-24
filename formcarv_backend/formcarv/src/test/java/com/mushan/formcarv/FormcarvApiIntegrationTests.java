@@ -106,8 +106,8 @@ class FormcarvApiIntegrationTests {
         String loginToken = objectMapper.readTree(loginResult.getResponse().getContentAsString()).get("tokenValue").asText();
         mockMvc.perform(get("/api/exercises").with(bearer(loginToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(10)))
-                .andExpect(jsonPath("$[0].nameZh").value("杠铃卧推"));
+                .andExpect(jsonPath("$", hasSize(1285)))
+                .andExpect(jsonPath("$[0].nameZh").value("四分之三仰卧起坐"));
     }
 
     @Test

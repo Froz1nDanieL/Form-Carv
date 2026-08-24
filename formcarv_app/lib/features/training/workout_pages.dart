@@ -126,7 +126,7 @@ class _WorkoutStartPageState extends State<WorkoutStartPage> {
           widget.header ??
               AppNavigationControls(
                 leading: _FlatIconButton(
-                  icon: Icons.arrow_back_rounded,
+                  icon: LucideIcons.arrowLeft,
                   tooltip: '返回',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
@@ -148,7 +148,7 @@ class _WorkoutStartPageState extends State<WorkoutStartPage> {
             ),
             decoration: _darkInputDecoration(
               '训练标题',
-              icon: Icons.edit_note_rounded,
+              icon: LucideIcons.fileEdit,
             ),
           ),
           const SizedBox(height: 16),
@@ -159,10 +159,8 @@ class _WorkoutStartPageState extends State<WorkoutStartPage> {
                   MediaQuery.textScalerOf(context).scale(17) > 24;
               final dateButton = _FlatActionButton(
                 label: _formatDate(_date),
-                icon: Icons.calendar_month_rounded,
+                icon: LucideIcons.calendarDays,
                 onPressed: _pickDate,
-                backgroundColor: AppColors.surfaceMuted,
-                foregroundColor: AppColors.iconPrimary,
               );
               final durationField = TextField(
                 controller: _durationController,
@@ -200,15 +198,13 @@ class _WorkoutStartPageState extends State<WorkoutStartPage> {
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
-            decoration: _darkInputDecoration('备注', icon: Icons.notes_rounded),
+            decoration: _darkInputDecoration('备注', icon: LucideIcons.fileText),
           ),
           const SizedBox(height: 24),
           _FlatActionButton(
             label: '添加动作',
-            icon: Icons.add_rounded,
+            icon: LucideIcons.plus,
             onPressed: _addExercise,
-            backgroundColor: AppColors.accentSoft,
-            foregroundColor: AppColors.iconPrimary,
           ),
           const SizedBox(height: 24),
           if (_exercises.isEmpty)
@@ -223,11 +219,9 @@ class _WorkoutStartPageState extends State<WorkoutStartPage> {
           const SizedBox(height: 18),
           _FlatActionButton(
             label: '完成训练',
-            icon: Icons.check_rounded,
+            icon: LucideIcons.check,
             loading: _saving,
             onPressed: _finishWorkout,
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.surface,
           ),
         ],
       ),
@@ -262,107 +256,120 @@ class _WorkoutHistoryPageState extends State<WorkoutHistoryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: FutureBuilder<List<WorkoutResponse>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return ErrorView(message: '训练历史加载失败', onRetry: _refresh);
-          }
-          final workouts = snapshot.data ?? [];
-          if (workouts.isEmpty) {
-            return ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                if (widget.header == null)
-                  AppNavigationControls(
-                    trailing: _FlatIconButton(
-                      icon: Icons.refresh_rounded,
-                      tooltip: '刷新',
-                      onPressed: _refresh,
+      body: SafeArea(
+        bottom: false,
+        child: FutureBuilder<List<WorkoutResponse>>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return ErrorView(message: '训练历史加载失败', onRetry: _refresh);
+            }
+            final workouts = snapshot.data ?? [];
+            if (workouts.isEmpty) {
+              return ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  if (widget.header == null)
+                    AppNavigationControls(
+                      leading: _FlatIconButton(
+                        icon: LucideIcons.arrowLeft,
+                        tooltip: '返回',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                      trailing: _FlatIconButton(
+                        icon: LucideIcons.refreshCw,
+                        tooltip: '刷新',
+                        onPressed: _refresh,
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+                      child: widget.header!,
                     ),
-                  )
-                else
+                  const SizedBox(height: 28),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
-                    child: widget.header!,
-                  ),
-                const SizedBox(height: 28),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  child: _FlatPanel(
-                    color: AppColors.surface,
-                    padding: const EdgeInsets.all(26),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.history_rounded,
-                          color: AppColors.textPrimary,
-                          size: 34,
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          '还没有训练记录',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '完成一次训练后，历史页面会展示训练时长和动作详情。',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    child: _FlatPanel(
+                      color: AppColors.surface,
+                      padding: const EdgeInsets.all(26),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            LucideIcons.history,
+                            color: AppColors.textPrimary,
+                            size: 34,
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            '还没有训练记录',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '完成一次训练后，历史页面会展示训练时长和动作详情。',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          }
-          return RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
-            onRefresh: () async => _refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 34),
-              itemCount: workouts.length + 1,
-              separatorBuilder: (_, index) =>
-                  SizedBox(height: index == 0 ? 24 : 12),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return widget.header ??
-                      AppNavigationControls(
-                        trailing: _FlatIconButton(
-                          icon: Icons.refresh_rounded,
-                          tooltip: '刷新',
-                          onPressed: _refresh,
+                ],
+              );
+            }
+            return RefreshIndicator(
+              color: AppColors.accent,
+              backgroundColor: AppColors.surface,
+              onRefresh: () async => _refresh(),
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 34),
+                itemCount: workouts.length + 1,
+                separatorBuilder: (_, index) =>
+                    SizedBox(height: index == 0 ? 24 : 12),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return widget.header ??
+                        AppNavigationControls(
+                          leading: _FlatIconButton(
+                            icon: LucideIcons.arrowLeft,
+                            tooltip: '返回',
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                          trailing: _FlatIconButton(
+                            icon: LucideIcons.refreshCw,
+                            tooltip: '刷新',
+                            onPressed: _refresh,
+                          ),
+                        );
+                  }
+                  final workout = workouts[index - 1];
+                  return _WorkoutHistoryTile(
+                    workout: workout,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => WorkoutDetailPage(
+                            workoutId: workout.id,
+                            api: widget.api,
+                          ),
                         ),
                       );
-                }
-                final workout = workouts[index - 1];
-                return _WorkoutHistoryTile(
-                  workout: workout,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => WorkoutDetailPage(
-                          workoutId: workout.id,
-                          api: widget.api,
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          );
-        },
+                    },
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -386,18 +393,10 @@ class _WorkoutHistoryTile extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: AppColors.accentSoft,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: const Icon(
-                  CupertinoIcons.bolt_fill,
-                  color: AppColors.iconPrimary,
-                  size: 30,
-                ),
+              const Icon(
+                LucideIcons.zap,
+                color: AppColors.iconPrimary,
+                size: 26,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -421,10 +420,7 @@ class _WorkoutHistoryTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                color: AppColors.textPrimary,
-              ),
+              const Icon(LucideIcons.arrowRight, color: AppColors.textPrimary),
             ],
           ),
         ),
@@ -462,7 +458,7 @@ class WorkoutDetailPage extends StatelessWidget {
             children: [
               AppNavigationControls(
                 leading: _FlatIconButton(
-                  icon: Icons.arrow_back_rounded,
+                  icon: LucideIcons.arrowLeft,
                   tooltip: '返回',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
@@ -570,7 +566,7 @@ class DraftExerciseCard extends StatelessWidget {
               IconButton(
                 onPressed: onRemove,
                 color: AppColors.iconSecondary,
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(LucideIcons.trash2),
               ),
             ],
           ),
@@ -647,20 +643,18 @@ class DraftExerciseCard extends StatelessWidget {
                             onChanged();
                           },
                     color: AppColors.iconSecondary,
-                    icon: const Icon(Icons.remove_circle_outline),
+                    icon: const Icon(LucideIcons.minusCircle),
                   ),
                 ],
               ),
             ),
           _FlatActionButton(
             label: '添加一组',
-            icon: Icons.add_rounded,
+            icon: LucideIcons.plus,
             onPressed: () {
               draft.addSet();
               onChanged();
             },
-            backgroundColor: AppColors.accentSoft,
-            foregroundColor: AppColors.iconPrimary,
           ),
         ],
       ),
@@ -735,7 +729,7 @@ class _WarmupPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.accentSoft : AppColors.surfaceMuted,
+      color: selected ? AppColors.buttonBackground : AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -745,7 +739,9 @@ class _WarmupPill extends StatelessWidget {
           child: Text(
             '热身',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: selected ? AppColors.primary : AppColors.textSecondary,
+              color: selected
+                  ? AppColors.buttonForeground
+                  : AppColors.textSecondary,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -891,7 +887,7 @@ class ErrorView extends StatelessWidget {
       title: message,
       action: SecondaryButton(
         label: '重试',
-        icon: Icons.refresh,
+        icon: LucideIcons.refreshCw,
         onPressed: onRetry,
       ),
     );

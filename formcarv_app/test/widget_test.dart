@@ -17,6 +17,13 @@ import 'package:formcarv_app/services/formcarv_api.dart';
 
 class FakeFormCarvApi extends FormCarvApi {
   @override
+  Future<ExerciseTaxonomy> getExerciseTaxonomy() async => ExerciseTaxonomy(
+    bodyParts: const [],
+    equipment: const [],
+    muscles: const [],
+  );
+
+  @override
   Future<bool> hasStoredToken() async => true;
 
   @override
@@ -33,7 +40,9 @@ class FakeFormCarvApi extends FormCarvApi {
   @override
   Future<List<Exercise>> getExercises({
     String? keyword,
-    String? category,
+    String? bodyPart,
+    int? cursor,
+    int? limit,
   }) async {
     return const [];
   }
@@ -91,12 +100,26 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('注册'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('用户名'), findsOneWidget);
     expect(find.text('密码'), findsOneWidget);
     expect(find.text('昵称'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    final usernameField = find.byType(TextFormField).first;
+    await tester.enterText(usernameField, 'formcarv_user');
+    await tester.pump();
+    final hintOpacity = find.ancestor(
+      of: find.text('用户名'),
+      matching: find.byType(AnimatedOpacity),
+    );
+    expect(
+      tester
+          .widgetList<AnimatedOpacity>(hintOpacity)
+          .any((widget) => widget.opacity == 0),
+      isTrue,
+    );
   });
 
   testWidgets('login accepts a legacy six-character password', (tester) async {

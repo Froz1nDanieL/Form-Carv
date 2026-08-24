@@ -61,86 +61,124 @@ class ProfilePage extends StatelessWidget {
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: viewport.maxHeight),
-              child: MeshGradient(
-                key: const ValueKey('profile-mesh-gradient-background'),
-                points: [
-                  MeshGradientPoint(
-                    position: const Offset(0.02, 0.02),
-                    color: AppColors.profileGradientAccent,
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: viewport.maxHeight * 0.46,
+                    child: MeshGradient(
+                      key: const ValueKey('profile-mesh-gradient-background'),
+                      points: [
+                        MeshGradientPoint(
+                          position: const Offset(0.02, 0.02),
+                          color: AppColors.profileGradientAccent,
+                        ),
+                        MeshGradientPoint(
+                          position: const Offset(0.5, 0.06),
+                          color: AppColors.profileMeshBlue,
+                        ),
+                        MeshGradientPoint(
+                          position: const Offset(0.98, 0.02),
+                          color: AppColors.profileGradientPrimary,
+                        ),
+                        MeshGradientPoint(
+                          position: const Offset(0.12, 0.42),
+                          color: AppColors.profileMeshMint,
+                        ),
+                        MeshGradientPoint(
+                          position: const Offset(0.9, 0.44),
+                          color: AppColors.profileGradientFade,
+                        ),
+                        MeshGradientPoint(
+                          position: const Offset(0.5, 1),
+                          color: AppColors.surface,
+                        ),
+                      ],
+                      options: MeshGradientOptions(
+                        blend: 3,
+                        noiseIntensity: 0.06,
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
                   ),
-                  MeshGradientPoint(
-                    position: const Offset(0.5, 0.06),
-                    color: AppColors.profileMeshBlue,
-                  ),
-                  MeshGradientPoint(
-                    position: const Offset(0.98, 0.02),
-                    color: AppColors.profileGradientPrimary,
-                  ),
-                  MeshGradientPoint(
-                    position: const Offset(0.12, 0.42),
-                    color: AppColors.profileMeshMint,
-                  ),
-                  MeshGradientPoint(
-                    position: const Offset(0.9, 0.44),
-                    color: AppColors.profileGradientFade,
-                  ),
-                  MeshGradientPoint(
-                    position: const Offset(0.5, 1),
-                    color: AppColors.surface,
-                  ),
-                ],
-                options: MeshGradientOptions(blend: 3, noiseIntensity: 0.06),
-                child: SafeArea(
-                  bottom: false,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 36),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _ProfileTopActions(user: _visibleUser),
-                            const SizedBox(height: 24),
-                            _ProfileIdentity(
-                              user: _visibleUser,
-                              onManage: api == null
-                                  ? null
-                                  : () => _openProfileEditor(context),
-                            ),
-                            const SizedBox(height: 28),
-                            _ProfileGoalCard(user: _visibleUser),
-                            const SizedBox(height: 16),
-                            _ProfileQuickActions(user: _visibleUser),
-                            const SizedBox(height: 32),
-                            Text(
-                              '账户与数据',
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            const SizedBox(height: 8),
-                            _ProfileSettingsList(
-                              onProfile: api == null
-                                  ? null
-                                  : () => _openProfileEditor(context),
-                              onSecurity: api == null
-                                  ? null
-                                  : () => _openSecurity(context),
-                            ),
-                            const SizedBox(height: 22),
-                            _FlatActionButton(
-                              label: '退出登录',
-                              onPressed: onLogout,
-                              backgroundColor: const Color(0xFFFDEDEC),
-                              foregroundColor: AppColors.danger,
-                            ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: viewport.maxHeight * 0.46,
+                    child: const DecoratedBox(
+                      key: ValueKey('profile-gradient-fade'),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0x00FFFFFF),
+                            Color(0x00FFFFFF),
+                            AppColors.surface,
                           ],
+                          stops: [0, 0.58, 1],
                         ),
                       ),
                     ),
                   ),
-                ),
+                  SafeArea(
+                    bottom: false,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            20,
+                            14,
+                            20,
+                            MediaQuery.paddingOf(context).bottom + 36,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _ProfileTopActions(user: _visibleUser),
+                              const SizedBox(height: 24),
+                              _ProfileIdentity(
+                                user: _visibleUser,
+                                onManage: api == null
+                                    ? null
+                                    : () => _openProfileEditor(context),
+                              ),
+                              const SizedBox(height: 28),
+                              _ProfileGoalCard(user: _visibleUser),
+                              const SizedBox(height: 16),
+                              _ProfileQuickActions(user: _visibleUser),
+                              const SizedBox(height: 32),
+                              Text(
+                                '账户与数据',
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 8),
+                              _ProfileSettingsList(
+                                onProfile: api == null
+                                    ? null
+                                    : () => _openProfileEditor(context),
+                                onSecurity: api == null
+                                    ? null
+                                    : () => _openSecurity(context),
+                              ),
+                              const SizedBox(height: 22),
+                              _FlatActionButton(
+                                label: '退出登录',
+                                onPressed: onLogout,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -163,13 +201,13 @@ class _ProfileTopActions extends StatelessWidget {
         const Spacer(),
         _ProfileRoundIconButton(
           tooltip: '通知',
-          icon: CupertinoIcons.bell,
+          icon: LucideIcons.bell,
           onPressed: () {},
         ),
         const SizedBox(width: 4),
         _ProfileRoundIconButton(
           tooltip: '设置',
-          icon: CupertinoIcons.gear_alt,
+          icon: LucideIcons.settings,
           onPressed: () {},
         ),
       ],
@@ -195,11 +233,7 @@ class _ProfilePlanBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            CupertinoIcons.bolt_horizontal_circle,
-            color: AppColors.iconPrimary,
-            size: 20,
-          ),
+          const Icon(LucideIcons.zap, color: AppColors.iconPrimary, size: 20),
           const SizedBox(width: 8),
           Flexible(
             child: FittedBox(
@@ -239,7 +273,7 @@ class _ProfileRoundIconButton extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       style: IconButton.styleFrom(
         backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: AppColors.iconOnDark,
         shape: const CircleBorder(),
       ),
       icon: Icon(icon, size: 24),
@@ -273,13 +307,14 @@ class _ProfileIdentity extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             fontSize: 28,
             fontWeight: FontWeight.w700,
+            color: AppColors.iconOnDark,
           ),
         ),
         const SizedBox(height: 5),
         TextButton(
           onPressed: onManage,
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
+            foregroundColor: AppColors.iconOnDark,
             minimumSize: const Size(44, 44),
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
@@ -289,9 +324,9 @@ class _ProfileIdentity extends StatelessWidget {
               Text('管理个人资料'),
               SizedBox(width: 3),
               Icon(
-                CupertinoIcons.chevron_right,
+                LucideIcons.chevronRight,
                 size: 16,
-                color: AppColors.iconPrimary,
+                color: AppColors.iconOnDark,
               ),
             ],
           ),
@@ -374,7 +409,7 @@ class _ProfileQuickActions extends StatelessWidget {
               key: const ValueKey('profile-quick-training'),
               width: cardWidth,
               height: cardHeight,
-              icon: CupertinoIcons.calendar,
+              icon: LucideIcons.calendar,
               title: '训练频率',
               value: user.weeklyTrainingDays == null
                   ? null
@@ -384,21 +419,21 @@ class _ProfileQuickActions extends StatelessWidget {
               key: const ValueKey('profile-quick-nutrition'),
               width: cardWidth,
               height: cardHeight,
-              icon: CupertinoIcons.heart,
+              icon: LucideIcons.heart,
               title: '饮食偏好',
             ),
             _ProfileQuickCard(
               key: const ValueKey('profile-quick-body'),
               width: cardWidth,
               height: cardHeight,
-              icon: CupertinoIcons.gauge,
+              icon: LucideIcons.gauge,
               title: '身体数据',
             ),
             _ProfileQuickCard(
               key: const ValueKey('profile-quick-summary'),
               width: cardWidth,
               height: cardHeight,
-              icon: CupertinoIcons.chart_bar,
+              icon: LucideIcons.barChart,
               title: '周总结',
             ),
           ],
@@ -470,13 +505,13 @@ class _ProfileSettingsList extends StatelessWidget {
     return Column(
       children: [
         _ProfileSettingTile(
-          icon: CupertinoIcons.person_crop_circle,
+          icon: LucideIcons.userCircle,
           title: '个人资料',
           showDivider: true,
           onTap: onProfile,
         ),
         _ProfileSettingTile(
-          icon: CupertinoIcons.lock_shield,
+          icon: LucideIcons.shieldCheck,
           title: '账户安全',
           onTap: onSecurity,
         ),
@@ -504,15 +539,7 @@ class _ProfileSettingTile extends StatelessWidget {
       title: title,
       onTap: onTap,
       showDivider: showDivider,
-      leading: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: AppColors.accentSoft,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Icon(icon, color: AppColors.iconPrimary, size: 21),
-      ),
+      leading: Icon(icon, color: AppColors.iconPrimary, size: 24),
     );
   }
 }

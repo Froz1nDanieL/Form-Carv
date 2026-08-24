@@ -115,19 +115,28 @@ class _AuthPageState extends State<AuthPage> {
               children: [
                 TextField(
                   controller: identifier,
-                  decoration: _flatInputDecoration('用户名或邮箱'),
+                  decoration: _flatInputDecoration(
+                    '用户名或邮箱',
+                    icon: LucideIcons.user,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: code,
                   keyboardType: TextInputType.number,
-                  decoration: _flatInputDecoration('6 位验证码'),
+                  decoration: _flatInputDecoration(
+                    '6 位验证码',
+                    icon: LucideIcons.badgeCheck,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: password,
                   obscureText: true,
-                  decoration: _flatInputDecoration('新密码（8–72 位）'),
+                  decoration: _flatInputDecoration(
+                    '新密码（8–72 位）',
+                    icon: LucideIcons.lock,
+                  ),
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 10),
@@ -334,14 +343,14 @@ class _AuthEntryScreen extends StatelessWidget {
             SizedBox(height: compact ? 58 : 72),
             _AuthEntryButton(
               label: '登录',
-              icon: Icons.arrow_forward_rounded,
+              icon: LucideIcons.arrowRight,
               emphasis: true,
               onPressed: onLogin,
             ),
             SizedBox(height: compact ? 12 : 14),
             _AuthEntryButton(
               label: '注册',
-              icon: Icons.person_add_alt_rounded,
+              icon: LucideIcons.userPlus,
               emphasis: false,
               onPressed: onRegister,
             ),
@@ -369,7 +378,7 @@ class _GlassButtonSurface extends StatelessWidget {
       height: 56,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: emphasis ? AppColors.action : AppColors.surfaceMuted,
+          color: AppColors.buttonBackground,
           borderRadius: BorderRadius.circular(AppRadius.button),
         ),
         child: Material(
@@ -400,7 +409,7 @@ class _AuthEntryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = emphasis ? AppColors.surface : AppColors.textPrimary;
+    final foreground = AppColors.buttonForeground;
     return _GlassButtonSurface(
       emphasis: emphasis,
       onPressed: onPressed,
@@ -478,7 +487,7 @@ class _AuthFormHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppNavigationControls(
       leading: _FlatIconButton(
-        icon: Icons.arrow_back_rounded,
+        icon: LucideIcons.arrowLeft,
         tooltip: '返回',
         onPressed: onBack,
       ),
@@ -531,7 +540,7 @@ class _AuthPanel extends StatelessWidget {
             _AuthTextField(
               controller: usernameController,
               label: registerMode ? '用户名' : '用户名或邮箱',
-              icon: Icons.person_outline_rounded,
+              icon: LucideIcons.user,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
               validator: (value) {
@@ -550,7 +559,7 @@ class _AuthPanel extends StatelessWidget {
               _AuthTextField(
                 controller: emailController,
                 label: '邮箱',
-                icon: Icons.email_outlined,
+                icon: LucideIcons.mail,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
@@ -569,7 +578,7 @@ class _AuthPanel extends StatelessWidget {
                     child: _AuthTextField(
                       controller: emailCodeController,
                       label: '邮箱验证码',
-                      icon: Icons.verified_outlined,
+                      icon: LucideIcons.badgeCheck,
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
                       validator: (value) =>
@@ -590,7 +599,7 @@ class _AuthPanel extends StatelessWidget {
             _AuthTextField(
               controller: passwordController,
               label: '密码',
-              icon: Icons.lock_outline_rounded,
+              icon: LucideIcons.lock,
               obscureText: true,
               textInputAction: registerMode
                   ? TextInputAction.next
@@ -613,7 +622,7 @@ class _AuthPanel extends StatelessWidget {
                 child: _AuthTextField(
                   controller: displayNameController,
                   label: '昵称',
-                  icon: Icons.badge_outlined,
+                  icon: LucideIcons.badge,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.name],
                   onFieldSubmitted: (_) => onSubmit(),
@@ -637,9 +646,7 @@ class _AuthPanel extends StatelessWidget {
               width: double.infinity,
               child: _AuthSubmitButton(
                 label: registerMode ? '创建账号' : '进入训练',
-                icon: registerMode
-                    ? Icons.arrow_forward_rounded
-                    : Icons.bolt_rounded,
+                icon: registerMode ? LucideIcons.arrowRight : LucideIcons.zap,
                 loading: submitting,
                 onPressed: submitting ? null : onSubmit,
               ),
@@ -686,7 +693,6 @@ class _AuthTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(24);
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
@@ -699,35 +705,7 @@ class _AuthTextField extends StatelessWidget {
         fontWeight: FontWeight.w700,
         letterSpacing: 0,
       ),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, size: 20),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-        border: OutlineInputBorder(borderRadius: radius),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(
-            color: AppColors.action.withValues(alpha: .28),
-          ),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: AppColors.danger.withValues(alpha: .7)),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: const BorderSide(color: AppColors.danger),
-        ),
-      ),
+      decoration: _flatInputDecoration(label, icon: icon),
     );
   }
 }

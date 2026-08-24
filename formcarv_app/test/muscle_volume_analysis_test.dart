@@ -8,39 +8,33 @@ void main() {
     id: 1,
     nameZh: '杠铃卧推',
     nameEn: 'Barbell Bench Press',
-    category: '胸部',
-    primaryMuscle: '胸大肌',
-    secondaryMuscles: '肱三头肌,三角肌前束',
-    equipment: '杠铃',
-    difficulty: '中级',
+    bodyPart: 'chest',
+    primaryMuscle: 'pectorals',
+    secondaryMuscles: ['triceps', 'deltoids'],
+    equipment: 'barbell',
     instructions: '',
-    commonMistakes: '',
   );
 
   const pulldown = Exercise(
     id: 2,
     nameZh: '高位下拉',
     nameEn: 'Lat Pulldown',
-    category: '背部',
-    primaryMuscle: '背阔肌',
-    secondaryMuscles: '肱二头肌',
-    equipment: '器械',
-    difficulty: '初级',
+    bodyPart: 'back',
+    primaryMuscle: 'latissimus_dorsi',
+    secondaryMuscles: ['biceps'],
+    equipment: 'cable',
     instructions: '',
-    commonMistakes: '',
   );
 
   const pushup = Exercise(
     id: 3,
     nameZh: '俯卧撑',
     nameEn: 'Push-up',
-    category: '胸部',
-    primaryMuscle: '胸大肌',
-    secondaryMuscles: '肱三头肌,核心',
-    equipment: '自重',
-    difficulty: '初级',
+    bodyPart: 'chest',
+    primaryMuscle: 'pectorals',
+    secondaryMuscles: ['triceps', 'core'],
+    equipment: 'bodyweight',
     instructions: '',
-    commonMistakes: '',
   );
 
   final range = MuscleAnalysisRange(

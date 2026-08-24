@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_colors.dart';
 
@@ -8,16 +9,26 @@ class AppScreen extends StatelessWidget {
   const AppScreen({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 32),
+    this.padding,
     this.controller,
   });
 
   final List<Widget> children;
-  final EdgeInsetsGeometry padding;
+
+  /// 为空时使用默认留白，底部自动避开悬浮导航栏。
+  final EdgeInsetsGeometry? padding;
   final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
+    final effectivePadding =
+        padding ??
+        EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          MediaQuery.paddingOf(context).bottom + 32,
+        );
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -27,7 +38,7 @@ class AppScreen extends StatelessWidget {
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
-          padding: padding,
+          padding: effectivePadding,
           children: children,
         ),
       ),
@@ -138,7 +149,7 @@ class AppListRow extends StatelessWidget {
                   if (value != null && onTap != null) const SizedBox(width: 8),
                   if (onTap != null)
                     const Icon(
-                      Icons.chevron_right_rounded,
+                      LucideIcons.chevronRight,
                       size: 22,
                       color: AppColors.iconDisabled,
                     ),
@@ -254,7 +265,9 @@ class AppSegmentedControl<T> extends StatelessWidget {
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: active ? AppColors.primary : Colors.transparent,
+                    color: active
+                        ? AppColors.buttonBackground
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
@@ -263,7 +276,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: active
-                          ? AppColors.surface
+                          ? AppColors.buttonForeground
                           : AppColors.textSecondary,
                       fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                     ),
@@ -338,8 +351,7 @@ class AppImagePlaceholder extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius:
-            circle || borderRadius == null
+        borderRadius: circle || borderRadius == null
             ? null
             : BorderRadius.circular(borderRadius!),
       ),
@@ -388,7 +400,7 @@ class AppErrorState extends StatelessWidget {
       title: message,
       action: SecondaryButton(
         label: '重试',
-        icon: Icons.refresh_rounded,
+        icon: LucideIcons.refreshCw,
         onPressed: onRetry,
       ),
     );
@@ -531,7 +543,7 @@ class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: Icon(icon ?? Icons.add, size: 18),
+      icon: Icon(icon ?? LucideIcons.plus, size: 18),
       label: Text(label),
     );
   }
@@ -611,17 +623,10 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: const BoxDecoration(
-                color: AppColors.accentSoft,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.inbox_outlined,
-                color: AppColors.iconSecondary,
-              ),
+            const Icon(
+              LucideIcons.inbox,
+              size: 30,
+              color: AppColors.iconSecondary,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(

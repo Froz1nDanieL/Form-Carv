@@ -9,6 +9,13 @@ import 'package:formcarv_app/services/formcarv_api.dart';
 
 class _ResponsiveFakeApi extends FormCarvApi {
   @override
+  Future<ExerciseTaxonomy> getExerciseTaxonomy() async => ExerciseTaxonomy(
+    bodyParts: const [],
+    equipment: const [],
+    muscles: const [],
+  );
+
+  @override
   Future<bool> hasStoredToken() async => true;
 
   @override
@@ -22,7 +29,9 @@ class _ResponsiveFakeApi extends FormCarvApi {
   @override
   Future<List<Exercise>> getExercises({
     String? keyword,
-    String? category,
+    String? bodyPart,
+    int? cursor,
+    int? limit,
   }) async {
     return const [];
   }

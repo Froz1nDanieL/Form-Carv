@@ -1,7 +1,9 @@
 package com.mushan.formcarv.exercise.controller;
 
-import com.mushan.formcarv.exercise.entity.Exercise;
+import com.mushan.formcarv.exercise.dto.ExerciseResponse;
+import com.mushan.formcarv.exercise.dto.ExerciseTaxonomy;
 import com.mushan.formcarv.exercise.service.ExerciseService;
+import com.mushan.formcarv.exercise.service.ExerciseTaxonomyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,17 +18,25 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExerciseController {
     private final ExerciseService exerciseService;
+    private final ExerciseTaxonomyService taxonomyService;
 
     @GetMapping
-    public List<Exercise> list(
+    public List<ExerciseResponse> list(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String category
+            @RequestParam(required = false) String bodyPart,
+            @RequestParam(required = false) Long cursor,
+            @RequestParam(required = false) Integer limit
     ) {
-        return exerciseService.list(keyword, category);
+        return exerciseService.list(keyword, bodyPart, cursor, limit);
+    }
+
+    @GetMapping("/taxonomy")
+    public ExerciseTaxonomy taxonomy() {
+        return taxonomyService.getTaxonomy();
     }
 
     @GetMapping("/{id}")
-    public Exercise getById(@PathVariable Long id) {
+    public ExerciseResponse getById(@PathVariable Long id) {
         return exerciseService.getById(id);
     }
 }

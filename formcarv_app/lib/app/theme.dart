@@ -14,10 +14,10 @@ ThemeData buildAppTheme() {
     'Noto Sans CJK SC',
   ];
 
-  OutlineInputBorder inputBorder(Color color) {
+  OutlineInputBorder inputBorder() {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: BorderSide(color: color),
+      borderSide: const BorderSide(color: Colors.black),
     );
   }
 
@@ -143,23 +143,23 @@ ThemeData buildAppTheme() {
       }),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: AppColors.surfaceMuted,
-      labelStyle: const TextStyle(color: AppColors.textSecondary),
+      filled: false,
       hintStyle: const TextStyle(color: AppColors.textSecondary),
-      prefixIconColor: AppColors.iconSecondary,
-      suffixIconColor: AppColors.iconSecondary,
+      prefixIconColor: Colors.black,
+      suffixIconColor: Colors.black,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: inputBorder(Colors.transparent),
-      enabledBorder: inputBorder(Colors.transparent),
-      focusedBorder: inputBorder(AppColors.accent),
-      errorBorder: inputBorder(AppColors.danger),
-      focusedErrorBorder: inputBorder(AppColors.danger),
+      constraints: const BoxConstraints(minHeight: 56),
+      border: inputBorder(),
+      enabledBorder: inputBorder(),
+      focusedBorder: inputBorder(),
+      errorBorder: inputBorder(),
+      focusedErrorBorder: inputBorder(),
+      disabledBorder: inputBorder(),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.surface,
+        backgroundColor: AppColors.buttonBackground,
+        foregroundColor: AppColors.buttonForeground,
         disabledBackgroundColor: AppColors.border,
         disabledForegroundColor: AppColors.textTertiary,
         elevation: 0,

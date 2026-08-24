@@ -45,6 +45,26 @@ void main() {
     },
   );
 
+  test('input borders stay black in every interaction state', () {
+    final inputTheme = buildAppTheme().inputDecorationTheme;
+    final borders = [
+      inputTheme.border,
+      inputTheme.enabledBorder,
+      inputTheme.focusedBorder,
+      inputTheme.errorBorder,
+      inputTheme.focusedErrorBorder,
+      inputTheme.disabledBorder,
+    ];
+
+    expect(inputTheme.filled, isFalse);
+    for (final border in borders) {
+      expect(border, isA<OutlineInputBorder>());
+      final outline = border! as OutlineInputBorder;
+      expect(outline.borderSide, const BorderSide(color: Colors.black));
+      expect(outline.borderRadius, BorderRadius.circular(AppRadius.input));
+    }
+  });
+
   test('android host keeps light content behind transparent system bars', () {
     for (final path in [
       'android/app/src/main/res/values/styles.xml',

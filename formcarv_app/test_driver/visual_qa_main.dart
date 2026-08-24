@@ -23,9 +23,18 @@ void main() {
 
 class _VisualQaApi extends FormCarvApi {
   @override
+  Future<ExerciseTaxonomy> getExerciseTaxonomy() async => ExerciseTaxonomy(
+    bodyParts: const [],
+    equipment: const [],
+    muscles: const [],
+  );
+
+  @override
   Future<List<Exercise>> getExercises({
     String? keyword,
-    String? category,
+    String? bodyPart,
+    int? cursor,
+    int? limit,
   }) async {
     return [];
   }

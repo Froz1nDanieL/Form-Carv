@@ -72,92 +72,101 @@ class _MuscleAnalysisPageState extends State<MuscleAnalysisPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: FutureBuilder<MuscleVolumeAnalysis>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return ErrorView(
-              message: '肌群分析加载失败',
-              onRetry: () => _setPeriod(_period),
-            );
-          }
-          final analysis = snapshot.data!;
-          final visibleResults = analysis.results
-              .where((item) => item.weightedHardSets > 0)
-              .toList();
-          return ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              if (widget.header == null)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(22, 18, 22, 0),
-                  child: AppNavigationControls(),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
-                  child: widget.header!,
-                ),
-              const SizedBox(height: 22),
-              SizedBox(
-                height: 54,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _AnalysisPeriod.values.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    final period = _AnalysisPeriod.values[index];
-                    return _CategoryPill(
-                      label: Text(_periodLabel(period)),
-                      selected: _period == period,
-                      onTap: () => _setPeriod(period),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                child: _MuscleAnalysisSummary(analysis: analysis),
-              ),
-              const SizedBox(height: 16),
-              if (visibleResults.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 22),
-                  child: _FlatPanel(
-                    color: AppColors.sky,
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      '当前周期还没有可分析的训练记录。完成训练后，这里会显示各肌群训练量。',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 16,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700,
+      body: SafeArea(
+        bottom: false,
+        child: FutureBuilder<MuscleVolumeAnalysis>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return ErrorView(
+                message: '肌群分析加载失败',
+                onRetry: () => _setPeriod(_period),
+              );
+            }
+            final analysis = snapshot.data!;
+            final visibleResults = analysis.results
+                .where((item) => item.weightedHardSets > 0)
+                .toList();
+            return ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                if (widget.header == null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+                    child: AppNavigationControls(
+                      leading: _FlatIconButton(
+                        icon: LucideIcons.arrowLeft,
+                        tooltip: '返回',
+                        onPressed: () => Navigator.of(context).maybePop(),
                       ),
                     ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+                    child: widget.header!,
                   ),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 34),
-                  child: Column(
-                    children: [
-                      for (final result in visibleResults)
-                        _MuscleVolumeCard(
-                          result: result,
-                          onTap: () => _showContributionSheet(result),
-                        ),
-                    ],
+                const SizedBox(height: 22),
+                SizedBox(
+                  height: 54,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _AnalysisPeriod.values.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    itemBuilder: (context, index) {
+                      final period = _AnalysisPeriod.values[index];
+                      return _CategoryPill(
+                        label: Text(_periodLabel(period)),
+                        selected: _period == period,
+                        onTap: () => _setPeriod(period),
+                      );
+                    },
                   ),
                 ),
-            ],
-          );
-        },
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  child: _MuscleAnalysisSummary(analysis: analysis),
+                ),
+                const SizedBox(height: 16),
+                if (visibleResults.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 22),
+                    child: _FlatPanel(
+                      color: AppColors.sky,
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        '当前周期还没有可分析的训练记录。完成训练后，这里会显示各肌群训练量。',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 16,
+                          height: 1.35,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 0, 22, 34),
+                    child: Column(
+                      children: [
+                        for (final result in visibleResults)
+                          _MuscleVolumeCard(
+                            result: result,
+                            onTap: () => _showContributionSheet(result),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
